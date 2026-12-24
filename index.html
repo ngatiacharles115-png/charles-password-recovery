@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charles Property Manager - Password Reset</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="font-family:Arial;padding:25px;max-width:450px;margin:auto">
+  <h2>Charles Property Manager</h2>
+  <h3>Reset your password</h3>
+  <p id="message">Checking recovery link...</p>
+  <input id="password" type="password" placeholder="New password" disabled>
+  <br><br>
+  <input id="confirm" type="password" placeholder="Confirm password" disabled>
+  <br><br>
+  <button id="save" disabled>Update password</button>
+
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const message = document.getElementById("message");
+const password = document.getElementById("password");
+const confirm = document.getElementById("confirm");
+const save = document.getElementById("save");
+
+async function checkLink() {
+  const { data, error } = await client.auth.getSession();
+  if (error || !data.session) {
+    message.textContent = "Invalid or expired link. Request a new reset email.";
+    return;
+  }
+  message.textContent = "Link verified. Enter your new password.";
+  password.disabled = false;
+  confirm.disabled = false;
+  save.disabled = false;
+}
+
+save.onclick = async function() {
+  if (password.value.length < 8) {
+    message.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+  if (password.value !== confirm.value) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+  const { error } = await client.auth.updateUser({ password: password.value });
+  message.textContent = error ? error.message : "Password updated successfully. You can sign in.";
+};
+
+checkLink();
+</script>
+</body>
+</html>
