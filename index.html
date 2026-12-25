@@ -19,7 +19,14 @@
 const SUPABASE_URL = "https://pyhmyyvkpbwgnsdeedzv.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_McFwtPvUFfD1brwt1r8Oiw_HWRrp80l";
 
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY , {
+  auth: {
+    flowType: "pkce",
+    detectSessionInUrl: true,
+    persistSession: true,
+    autoRefreshToken: true
+  }
+});
 const message = document.getElementById("message");
 const password = document.getElementById("password");
 const confirm = document.getElementById("confirm");
