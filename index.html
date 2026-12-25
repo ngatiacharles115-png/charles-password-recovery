@@ -32,16 +32,35 @@ const password = document.getElementById("password");
 const confirm = document.getElementById("confirm");
 const save = document.getElementById("save");
 
-async function checkLink() {
-  const { data, error } = await client.auth.getSession();
-  if (error || !data.session) {
-    message.textContent = "Invalid or expired link. Request a new reset email.";
-    return;
-  }
+
   message.textContent = "Link verified. Enter your new password.";
   password.disabled = false;
   confirm.disabled = false;
   save.disabled = false;
+}
+  
+  function enablePasswordReset() {
+  message.textContent = "Link verified. Enter your new password.";
+  password.disabled = false;
+  confirm.disabled = false;
+  save.disabled = false;
+}
+
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    enablePasswordReset();
+  }
+}
+
+async function checkLink() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error || !data.session) {
+    message.textContent = "Invalid or expired link. Request a new reset email.";
+    return;
+  }
+
+  enablePasswordReset();
 }
 
 save.onclick = async function() {
